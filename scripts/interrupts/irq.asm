@@ -4,9 +4,9 @@ IRQ: {
 	.label IRQControlRegister1 = $dc0d
 	.label IRQControlRegister2 = $dd0d
 
-	.label CavemanIRQLine = 90
-	.label MainIRQLine = 200
-	.label MusicIRQLine = 30
+	.label CavemanIRQLine = 200
+	.label MainIRQLine = 10
+	.label MusicIRQLine = 150
 
 	DisableCIA: {
 
@@ -16,6 +16,29 @@ IRQ: {
 		sta IRQControlRegister2
 
 		rts
+
+	}
+
+
+	DisableRestore: {
+
+		// RESTORE fires an NMI: with the kernal banked out it goes through $fffa,
+		// so point that (and the kernal's own vector) at an rti
+		lda #<NMI
+		sta REGISTERS.NMI_VECTOR
+		sta REGISTERS.KERNAL_NMI_VECTOR
+		lda #>NMI
+		sta REGISTERS.NMI_VECTOR + 1
+		sta REGISTERS.KERNAL_NMI_VECTOR + 1
+
+		rts
+
+	}
+
+
+	NMI: {
+
+		rti
 
 	}
 
@@ -59,6 +82,8 @@ IRQ: {
 
 		//inc $d020
 
+		//inc VIC.BORDER_COLOR
+
 		:StoreState()
 
 		jsr SOUND.PlayMusic
@@ -70,7 +95,7 @@ IRQ: {
 		ldy #CavemanIRQLine
 		jsr SetNextInterrupt
 
-		//dec $d020
+		//dec VIC.BORDER_COLOR
 
 		:RestoreState()
 
@@ -80,7 +105,9 @@ IRQ: {
 
 	MainIRQ: {
 
-	
+		
+		//inc VIC.BORDER_COLOR
+
 		:StoreState()
 		
 		lda #ONE
@@ -110,6 +137,8 @@ IRQ: {
 
 
 		:RestoreState()
+
+		//dec VIC.BORDER_COLOR
 
 
 		rti
@@ -161,6 +190,7 @@ IRQ: {
 
 	CavemanIRQ: {
 
+	//	inc VIC.BORDER_COLOR
 		
 		:StoreState()
 
@@ -199,6 +229,8 @@ IRQ: {
 	//	inc $d020
 
 		:RestoreState()
+
+	///	dec VIC.BORDER_COLOR
 
 		rti
 

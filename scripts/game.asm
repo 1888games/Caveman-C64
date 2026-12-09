@@ -31,6 +31,7 @@ Entry:
 		sta BackgroundColour
 
 		jsr IRQ.DisableCIA
+		jsr IRQ.DisableRestore
 		jsr REGISTERS.BankOutKernalAndBasic
 		jsr VIC.SetupRegisters
 		jsr VIC.SetupColours
@@ -93,13 +94,14 @@ Instructions:{
 	lda #CYAN
 	sta $d020
 
+//	jsr TITLELOADER.DrawMap
 	jsr INSLOADER.DrawMap
 
 	jsr VIC.ColourTextRow
 
 	WaitForRaster:
 		lda $d012
-		cmp #1
+		cmp #200
 		beq ShowScreen
 		jmp WaitForRaster
 
@@ -163,7 +165,7 @@ InstructionsLoop:{
 
 	WaitForRaster:
 		lda $d012
-		cmp #100
+		cmp #220
 		beq InstructionsLoop
 		jmp WaitForRaster
 
